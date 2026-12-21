@@ -1,0 +1,167 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "clients" {
+  *client_id : int <<PK>>
+  --
+  full_name : nvarchar(150)
+  phone : nvarchar(30) <<UQ>>
+  email : nvarchar(150)
+  loyalty_points : int
+  created_at : datetime2
+}
+
+entity "addresses" {
+  *address_id : int <<PK>>
+  --
+  district : nvarchar(100)
+  street : nvarchar(150)
+  house : nvarchar(30)
+}
+
+entity "tariff_zones" {
+  *zone_id : int <<PK>>
+  --
+  zone_name : nvarchar(100)
+  district : nvarchar(100)
+  night_coef : decimal(5,2)
+}
+
+entity "tariffs" {
+  *tariff_id : int <<PK>>
+  --
+  name : nvarchar(100)
+  base_price : decimal(10,2)
+  price_per_km : decimal(10,2)
+}
+
+entity "drivers" {
+  *driver_id : int <<PK>>
+  --
+  full_name : nvarchar(150)
+  phone : nvarchar(30) <<UQ>>
+  hire_date : date
+}
+
+entity "cars" {
+  *car_id : int <<PK>>
+  --
+  model : nvarchar(100)
+  plate_number : nvarchar(20) <<UQ>>
+}
+
+entity "driver_car_assignments" {
+  *assignment_id : int <<PK>>
+  --
+  driver_id : int <<FK>>
+  car_id : int <<FK>>
+  assigned_from : datetime2
+  assigned_to : datetime2
+}
+
+entity "driver_shifts" {
+  *shift_id : int <<PK>>
+  --
+  driver_id : int <<FK>>
+  shift_start : datetime2
+  shift_end : datetime2
+}
+
+entity "route_distances" {
+  *pickup_address_id : int <<PK,FK>>
+  *dropoff_address_id : int <<PK,FK>>
+  --
+  distance_km : decimal(8,2)
+}
+
+entity "rides" {
+  *ride_id : int <<PK>>
+  --
+  client_id : int <<FK>>
+  driver_id : int <<FK>>
+  car_id : int <<FK>>
+  tariff_id : int <<FK>>
+  pickup_address_id : int <<FK>>
+  dropoff_address_id : int <<FK>>
+  distance_km : decimal(8,2)
+  price : decimal(10,2)
+  ride_date : datetime2
+  ride_status : nvarchar(20)
+  dispatched_at : datetime2
+  arrived_at : datetime2
+  completed_at : datetime2
+  updated_at : datetime2
+}
+
+entity "payments" {
+  *payment_id : int <<PK>>
+  --
+  ride_id : int <<FK>>
+  method : nvarchar(30)
+  card_number : nvarchar(30)
+  amount : decimal(10,2)
+  paid_at : datetime2
+  status : nvarchar(20)
+}
+
+entity "reviews" {
+  *review_id : int <<PK>>
+  --
+  ride_id : int <<FK,UQ>>
+  client_id : int <<FK>>
+  rating : smallint
+  comment : nvarchar(500)
+  created_at : datetime2
+}
+
+entity "complaints" {
+  *complaint_id : int <<PK>>
+  --
+  ride_id : int <<FK>>
+  client_id : int <<FK>>
+  reason : nvarchar(500)
+  status : nvarchar(20)
+  created_at : datetime2
+}
+
+entity "bonuses_tips" {
+  *bonus_id : int <<PK>>
+  --
+  ride_id : int <<FK>>
+  client_id : int <<FK>>
+  driver_id : int <<FK>>
+  bonus_type : nvarchar(20)
+  amount : decimal(10,2)
+  created_at : datetime2
+}
+
+entity "fines" {
+  *fine_id : int <<PK>>
+  --
+  driver_id : int <<FK>>
+  ride_id : int <<FK>>
+  reason : nvarchar(500)
+  amount : decimal(10,2)
+  fined_at : datetime2
+}
+
+clients ||--o{ rides
+drivers ||--o{ rides
+cars ||--o{ rides
+tariffs ||--o{ rides
+addresses ||--o{ rides : pickup
+addresses ||--o{ rides : dropoff
+addresses ||--o{ route_distances : pickup
+addresses ||--o{ route_distances : dropoff
+addresses ||--o{ tariff_zones : district
+drivers ||--o{ driver_car_assignments
+cars ||--o{ driver_car_assignments
+drivers ||--o{ driver_shifts
+rides ||--o{ payments
+rides ||--o{ reviews
+rides ||--o{ complaints
+rides ||--o{ bonuses_tips
+drivers ||--o{ fines
+rides ||--o{ fines
+@enduml
